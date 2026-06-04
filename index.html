@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Number Guessing Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card">
+    <h1>Number Guessing Game</h1>
+
+    <!-- Difficulty selection -->
+    <section id="difficulty-screen">
+      <p class="subtitle">Choose a difficulty to start.</p>
+      <div class="difficulty-buttons">
+        <button class="difficulty" data-high="50" data-attempts="10">
+          Easy<span>1–50 · 10 tries</span>
+        </button>
+        <button class="difficulty" data-high="100" data-attempts="7">
+          Medium<span>1–100 · 7 tries</span>
+        </button>
+        <button class="difficulty" data-high="200" data-attempts="8">
+          Hard<span>1–200 · 8 tries</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Game play -->
+    <section id="game-screen" class="hidden">
+      <p id="range-info" class="subtitle"></p>
+
+      <div class="guess-row">
+        <input type="number" id="guess-input" placeholder="Enter your guess" />
+        <button id="guess-btn">Guess</button>
+      </div>
+
+      <p id="message" class="message"></p>
+
+      <div class="stats">
+        <span id="attempts-left"></span>
+      </div>
+
+      <ul id="history" class="history"></ul>
+
+      <button id="restart-btn" class="secondary">New Game</button>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/prem-maradiya/number-guessing-game" target="_blank" rel="noopener">
+      View source on GitHub
+    </a>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

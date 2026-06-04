@@ -1,8 +1,11 @@
 # Number Guessing Game
 
-A command-line number guessing game written in Python. The computer picks a
+A number guessing game available two ways: a **command-line version** in Python
+and a **browser version** in plain HTML/CSS/JavaScript. The computer picks a
 secret number and you try to guess it within a limited number of attempts,
 guided by "higher" / "lower" hints.
+
+**Play it live:** https://prem-maradiya.github.io/number-guessing-game/
 
 ## Features
 
@@ -22,7 +25,10 @@ guided by "higher" / "lower" hints.
 
 ## How to run
 
-You need Python 3.9 or newer installed.
+**Browser version** — just open the live link above, or open `index.html`
+locally in any web browser. No installation needed.
+
+**Command-line version** — needs Python 3.9 or newer:
 
 ```bash
 python guessing_game.py
@@ -41,3 +47,5 @@ python guessing_game.py
 - Loops and conditional logic
 - Validating and handling user input safely
 - The `random` module
+- A browser UI with HTML, CSS, and DOM manipulation in JavaScript
+- Managing game state and handling events on the front end
