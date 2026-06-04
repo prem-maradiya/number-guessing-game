@@ -3,54 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Number Guessing Game</title>
+  <title>Guessr — The Number Guessing Game</title>
+  <meta name="description" content="Guessr is a fast, minimal number guessing game. Pick a difficulty, follow the higher/lower hints, and beat your best score." />
+
+  <!-- Favicons / app icons -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="alternate icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="card">
-    <h1>Number Guessing Game</h1>
+  <!-- Background: aurora light waves -->
+  <div class="bg" aria-hidden="true">
+    <div class="aurora">
+      <div class="band band-1"></div>
+      <div class="band band-2"></div>
+      <div class="band band-3"></div>
+      <div class="band band-4"></div>
+    </div>
+    <div class="noise"></div>
+  </div>
 
-    <!-- Difficulty selection -->
-    <section id="difficulty-screen">
-      <p class="subtitle">Choose a difficulty to start.</p>
-      <div class="difficulty-buttons">
-        <button class="difficulty" data-high="50" data-attempts="10">
-          Easy<span>1–50 · 10 tries</span>
-        </button>
-        <button class="difficulty" data-high="100" data-attempts="7">
-          Medium<span>1–100 · 7 tries</span>
-        </button>
-        <button class="difficulty" data-high="200" data-attempts="8">
-          Hard<span>1–200 · 8 tries</span>
-        </button>
+  <!-- Nav -->
+  <header class="nav">
+    <a href="#top" class="brand">
+      <img src="favicon.svg" alt="" width="28" height="28" />
+      Guessr
+    </a>
+    <nav class="nav-links">
+      <a href="#play" class="nav-cta">Play now</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <span class="badge">Free · No sign-up · Plays in your browser</span>
+      <h1>Can you guess the<br /><span class="grad">number?</span></h1>
+      <p class="hero-lead">
+        Guessr locks in a secret number. You close in with smart guesses and
+        instant higher / lower hints. Fewer tries, bigger bragging rights.
+      </p>
+      <div class="hero-actions">
+        <a href="#play" class="btn-primary lg">Play now</a>
       </div>
+      <a href="#play" class="scroll-hint" aria-label="Scroll to play">
+        <span></span> Scroll to play
+      </a>
     </section>
 
-    <!-- Game play -->
-    <section id="game-screen" class="hidden">
-      <p id="range-info" class="subtitle"></p>
+    <!-- Game -->
+    <section id="play" class="section play">
+      <h2 class="section-title">Play now</h2>
+      <p class="section-sub">No download. No account. Just guess.</p>
 
-      <div class="guess-row">
-        <input type="number" id="guess-input" placeholder="Enter your guess" />
-        <button id="guess-btn">Guess</button>
+      <div class="game-card">
+        <!-- Difficulty screen -->
+        <div id="difficulty-screen">
+          <p class="sub">Pick a difficulty to start.</p>
+          <div class="difficulty-grid">
+            <button class="diff-btn" data-high="50" data-attempts="10">
+              <span class="diff-name">Easy</span>
+              <span class="diff-meta">1–50 · 10 tries</span>
+            </button>
+            <button class="diff-btn" data-high="100" data-attempts="7">
+              <span class="diff-name">Medium</span>
+              <span class="diff-meta">1–100 · 7 tries</span>
+            </button>
+            <button class="diff-btn" data-high="200" data-attempts="8">
+              <span class="diff-name">Hard</span>
+              <span class="diff-meta">1–200 · 8 tries</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Game screen -->
+        <div id="game-screen" class="hidden">
+          <p id="range-info" class="sub"></p>
+
+          <div class="guess-row">
+            <input type="number" id="guess-input" placeholder="Your guess" autocomplete="off" />
+            <button id="guess-btn" class="btn-primary">Guess</button>
+          </div>
+
+          <p id="message" class="message"></p>
+
+          <div class="meter"><div id="meter-fill" class="meter-fill"></div></div>
+          <p id="attempts-left" class="attempts"></p>
+
+          <ul id="history" class="history"></ul>
+
+          <div class="stats-row">
+            <span>Best: <strong id="stat-best">—</strong></span>
+            <span>Win streak: <strong id="stat-streak">0</strong></span>
+          </div>
+
+          <button id="restart-btn" class="btn-outline">New game</button>
+        </div>
       </div>
-
-      <p id="message" class="message"></p>
-
-      <div class="stats">
-        <span id="attempts-left"></span>
-      </div>
-
-      <ul id="history" class="history"></ul>
-
-      <button id="restart-btn" class="secondary">New Game</button>
     </section>
   </main>
 
-  <footer>
-    <a href="https://github.com/prem-maradiya/number-guessing-game" target="_blank" rel="noopener">
-      View source on GitHub
-    </a>
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a href="#top" class="brand">
+        <img src="favicon.svg" alt="" width="26" height="26" />
+        Guessr
+      </a>
+      <p class="footer-tag">A tiny number guessing game. Pick a difficulty, follow the hints, beat your best.</p>
+      <div class="footer-bottom">
+        <span>© 2026 Guessr</span>
+        <span>Released under the MIT License</span>
+      </div>
+    </div>
   </footer>
 
   <script src="script.js"></script>

@@ -1,5 +1,6 @@
-// Number Guessing Game - browser version
+// Guessr - number guessing game (browser version)
 
+// ---------- Element references ----------
 const difficultyScreen = document.getElementById("difficulty-screen");
 const gameScreen = document.getElementById("game-screen");
 const rangeInfo = document.getElementById("range-info");
@@ -7,18 +8,52 @@ const guessInput = document.getElementById("guess-input");
 const guessBtn = document.getElementById("guess-btn");
 const message = document.getElementById("message");
 const attemptsLeftEl = document.getElementById("attempts-left");
+const meterFill = document.getElementById("meter-fill");
 const history = document.getElementById("history");
 const restartBtn = document.getElementById("restart-btn");
 
-// Game state
+const statBest = document.getElementById("stat-best");
+const statStreak = document.getElementById("stat-streak");
+
+// ---------- Persistent stats (localStorage) ----------
+const STORE_KEY = "guessr-stats";
+
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {
+    // ignore corrupted/unavailable storage
+  }
+  return { games: 0, best: null, streak: 0 };
+}
+
+function saveStats() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(stats));
+  } catch (e) {
+    // storage may be unavailable (private mode); fail silently
+  }
+}
+
+function renderStats() {
+  statBest.textContent = stats.best === null ? "—" : stats.best;
+  statStreak.textContent = stats.streak;
+}
+
+let stats = loadStats();
+
+// ---------- Game state ----------
 let secret = 0;
 let high = 0;
-let attemptsLeft = 0;
+let maxAttempts = 0;
+let attemptsUsed = 0;
 let gameOver = false;
 
-function startGame(maxNumber, maxAttempts) {
+function startGame(maxNumber, attempts) {
   high = maxNumber;
-  attemptsLeft = maxAttempts;
+  maxAttempts = attempts;
+  attemptsUsed = 0;
   secret = Math.floor(Math.random() * maxNumber) + 1;
   gameOver = false;
 
@@ -27,29 +62,42 @@ function startGame(maxNumber, maxAttempts) {
 
   rangeInfo.textContent = `I'm thinking of a number between 1 and ${high}.`;
   guessInput.value = "";
-  guessInput.min = 1;
-  guessInput.max = high;
+  guessInput.disabled = false;
+  guessBtn.disabled = false;
   message.textContent = "";
   message.className = "message";
   history.innerHTML = "";
-  updateAttempts();
+  updateMeter();
   guessInput.focus();
 }
 
-function updateAttempts() {
+function updateMeter() {
+  const remaining = maxAttempts - attemptsUsed;
+  const pct = (remaining / maxAttempts) * 100;
+  meterFill.style.width = `${pct}%`;
+  // shift the bar toward red as attempts run low
+  if (pct <= 30) {
+    meterFill.style.background = "linear-gradient(90deg, #fb7185, #f59e0b)";
+  } else {
+    meterFill.style.background = "linear-gradient(90deg, #3b82f6, #38bdf8)";
+  }
   attemptsLeftEl.textContent =
-    `Attempts left: ${attemptsLeft}`;
+    `${remaining} attempt${remaining === 1 ? "" : "s"} left`;
 }
 
-function addToHistory(value) {
+function addToHistory(value, type) {
   const li = document.createElement("li");
   li.textContent = value;
+  if (type) li.classList.add(type);
   history.appendChild(li);
 }
 
 function setMessage(text, type) {
   message.textContent = text;
-  message.className = `message ${type}`;
+  message.className = `message ${type} pop`;
+  // restart the pop animation
+  void message.offsetWidth;
+  message.classList.add("pop");
 }
 
 function handleGuess() {
@@ -57,63 +105,81 @@ function handleGuess() {
 
   const raw = guessInput.value.trim();
   if (raw === "") {
-    setMessage("Please enter a number.", "");
+    setMessage("Type a number first.", "");
     return;
   }
 
   const guess = Number(raw);
   if (!Number.isInteger(guess) || guess < 1 || guess > high) {
-    setMessage(`Enter a whole number between 1 and ${high}.`, "");
+    setMessage(`Enter a whole number from 1 to ${high}.`, "");
     return;
   }
 
-  attemptsLeft--;
-  addToHistory(guess);
+  attemptsUsed++;
 
   if (guess === secret) {
-    setMessage(`Correct! The number was ${secret}.`, "win");
+    addToHistory(guess, "win");
+    setMessage(`Nailed it in ${attemptsUsed}! The number was ${secret}.`, "win");
+    recordWin(attemptsUsed);
     endGame();
     return;
   }
 
-  if (attemptsLeft === 0) {
-    setMessage(`Out of attempts! The number was ${secret}.`, "lose");
+  const tooLow = guess < secret;
+  addToHistory(guess, tooLow ? "low" : "high");
+
+  if (attemptsUsed >= maxAttempts) {
+    setMessage(`Out of attempts. The number was ${secret}.`, "lose");
+    recordLoss();
     endGame();
     return;
   }
 
-  setMessage(guess < secret ? "Higher!" : "Lower!",
-             guess < secret ? "higher" : "lower");
-  updateAttempts();
+  setMessage(tooLow ? "Higher!" : "Lower!", tooLow ? "higher" : "lower");
+  updateMeter();
   guessInput.value = "";
   guessInput.focus();
 }
 
+function recordWin(triesUsed) {
+  stats.games++;
+  stats.streak++;
+  if (stats.best === null || triesUsed < stats.best) stats.best = triesUsed;
+  saveStats();
+  renderStats();
+}
+
+function recordLoss() {
+  stats.games++;
+  stats.streak = 0;
+  saveStats();
+  renderStats();
+}
+
 function endGame() {
   gameOver = true;
-  attemptsLeftEl.textContent = "";
   guessInput.disabled = true;
   guessBtn.disabled = true;
+  meterFill.style.width = "0%";
 }
 
 function resetToMenu() {
-  guessInput.disabled = false;
-  guessBtn.disabled = false;
   gameScreen.classList.add("hidden");
   difficultyScreen.classList.remove("hidden");
 }
 
-// Event listeners
-document.querySelectorAll(".difficulty").forEach((btn) => {
+// ---------- Events ----------
+document.querySelectorAll(".diff-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     startGame(Number(btn.dataset.high), Number(btn.dataset.attempts));
   });
 });
 
 guessBtn.addEventListener("click", handleGuess);
-
 guessInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") handleGuess();
 });
-
 restartBtn.addEventListener("click", resetToMenu);
+
+// Initial render
+renderStats();
